@@ -2,70 +2,88 @@
 #include <fstream>
 #include <string>
 
-struct Address {
+class Address {
+private:
     std::string city;
     std::string street;
     std::string house;
     std::string apartment;
+
+public:
+    /
+    Address(std::string c, std::string s, std::string h, std::string a)
+        : city(c), street(s), house(h), apartment(a) {
+    }
+
+    std::string getCity() const { return city; }
+    std::string getStreet() const { return street; }
+    std::string getHouse() const { return house; }
+    std::string getApartment() const { return apartment; }
 };
 
 int main() {
-    // Открываем файл для чтения
     std::ifstream inputFile("in.txt");
     if (!inputFile.is_open()) {
         std::cerr << "Не удалось открыть файл" << std::endl;
         return 1;
     }
 
-    // Читаем количество адресов
     int numAddresses;
     inputFile >> numAddresses;
-
-    // Пропускаем символ новой строки после числа
     inputFile.ignore();
 
-    // Создаем массив адресов
-    Address* addresses = new Address[numAddresses];
+    
+    Address** addresses = new Address * [numAddresses];
 
-    // Читаем адреса из файла
     for (int i = 0; i < numAddresses; ++i) {
-        std::getline(inputFile, addresses[i].city);
-        std::getline(inputFile, addresses[i].street);
-        std::getline(inputFile, addresses[i].house);
-        std::getline(inputFile, addresses[i].apartment);
+        std::string city, street, house, apartment;
+
+        std::getline(inputFile, city);
+        std::getline(inputFile, street);
+        std::getline(inputFile, house);
+        std::getline(inputFile, apartment);
+
+       
+        addresses[i] = new Address(city, street, house, apartment);
     }
 
     inputFile.close();
 
-    // Сортируем адреса по названию города 
+    
     for (int i = 0; i < numAddresses - 1; ++i) {
         for (int j = 0; j < numAddresses - i - 1; ++j) {
-            if (addresses[j].city > addresses[j + 1].city) {
-                // Меняем адреса местами
-                Address temp = addresses[j];
+            if (addresses[j]->getCity() > addresses[j + 1]->getCity()) {
+                
+                Address* temp = addresses[j];
                 addresses[j] = addresses[j + 1];
                 addresses[j + 1] = temp;
             }
         }
     }
 
-    // Открываем файл для записи
+   
     std::ofstream outputFile("out.txt");
     if (!outputFile.is_open()) {
         std::cerr << "Не удалось открыть файл" << std::endl;
+
+        
+        for (int i = 0; i < numAddresses; ++i) {
+            delete addresses[i];
+        }
         delete[] addresses;
+
         return 1;
     }
 
-    // Записываем количество адресов
+    
     outputFile << numAddresses << std::endl;
 
-    // Записываем отсортированные адреса
+   
     for (int i = 0; i < numAddresses; ++i) {
-        outputFile << addresses[i].city << ", "
-            << addresses[i].street << ", "
-            << addresses[i].house << ", "
-            << addresses[i].apartment;
+        outputFile << addresses[i]->getCity() << ", "
+            << addresses[i]->getStreet() << ", "
+            << addresses[i]->getHouse() << ", "
+            << addresses[i]->getApartment();
 
         if (i < numAddresses - 1) {
             outputFile << std::endl;
@@ -73,5 +91,12 @@ int main() {
     }
 
     outputFile.close();
+
+    
+    for (int i = 0; i < numAddresses; ++i) {
+        delete addresses[i];
+    }
+    delete[] addresses;
+
     return 0;
 }
